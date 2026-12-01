@@ -263,35 +263,6 @@
             border-radius: 12px;
         }
 
-        /* NOVOSTI */
-
-        .news {
-            background: white;
-        }
-
-        .news-container {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 25px;
-            margin-top: 30px;
-        }
-
-        .news-card {
-            background: #F7F3E9;
-            padding: 25px;
-            border-left: 5px solid #E9BD48;
-            border-radius: 8px;
-        }
-
-        .news-card h3 {
-            color: #C92332;
-            margin-bottom: 12px;
-        }
-
-        .news-card p {
-            line-height: 1.7;
-        }
-
         /* PRIDRUŽI NAM SE */
 
         .join {
@@ -618,45 +589,331 @@
     </section>
 
 
-    <!-- NOVOSTI -->
+    <section id="novosti-kud" class="novosti-kud">
+  <div class="novosti-header">
+    <span class="novosti-label">Aktualnosti</span>
+    <h2>Novosti</h2>
+    <p>Pratite novosti, događanja i obavijesti KUD-a Ploče.</p>
+  </div>
 
-    <section class="news" id="novosti">
+  <div id="novosti-lista" class="novosti-grid">
+    <p class="novosti-loading">Učitavanje novosti...</p>
+  </div>
+</section>
 
-        <h2 class="section-title">Novosti i obavijesti</h2>
+<!-- Novosti -->
+<style>
+.novosti-kud {
+  padding: 70px 7%;
+  background: #f7f3e9;
+  color: #242424;
+}
 
-        <p class="section-text">
-            Pratite najnovije aktivnosti i događanja našega društva.
-        </p>
+.novosti-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
 
-        <div class="news-container">
+.novosti-label {
+  color: #c92332;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  font-size: 13px;
+  font-weight: bold;
+}
 
-            <div class="news-card">
+.novosti-header h2 {
+  font-size: 38px;
+  margin: 10px 0;
+}
 
-                <h3>Najnovije vijesti</h3>
+.novosti-header p {
+  color: #666;
+}
 
-                <p>
-                    Ovdje će se objavljivati novosti,
-                    obavijesti i informacije o aktivnostima KUD-a Ploče.
-                </p>
+.novosti-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 25px;
+  max-width: 1200px;
+  margin: auto;
+}
 
+@media(max-width:600px) {
+  .novosti-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.novost-kartica {
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 5px 20px rgba(0,0,0,.07);
+}
+
+.novost-kartica img {
+  width: 100%;
+  height: 340px;
+  object-fit: cover;
+  display: block;
+}
+
+.novost-sadrzaj {
+  padding: 24px;
+}
+
+.novost-datum {
+  color: #c92332;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.novost-sadrzaj h3 {
+  font-size: 23px;
+  margin: 12px 0;
+}
+
+.novost-sazetak {
+  color: #666;
+  line-height: 1.7;
+}
+
+.novost-tekst {
+  line-height: 1.8;
+  margin-top: 15px;
+}
+
+.novost-tekst img {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+.novosti-loading,
+.novosti-prazno {
+  text-align: center;
+  grid-column: 1 / -1;
+  color: #666;
+}
+
+@media(max-width:600px) {
+  .novosti-kud {
+    padding: 50px 5%;
+  }
+
+  .novosti-header h2 {
+    font-size: 30px;
+  }
+}
+
+.novosti-vise {
+  text-align: center;
+  margin-top: 40px;
+}
+
+.novosti-vise button {
+  background: #c92332;
+  color: white;
+  border: none;
+  padding: 14px 32px;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: .3s;
+}
+
+.novosti-vise button:hover {
+  background: #a51d29;
+  transform: translateY(-2px);
+}
+
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+<script>
+(async function() {
+
+  const lista = document.getElementById("novosti-lista");
+
+  const API = "https://api.github.com/repos/kudploce/sluzbena-stranica/contents/content/novosti";
+
+  const WEB = "https://kudploce.github.io/sluzbena-stranica/";
+
+  const PO_STRANICI = 2;
+  let prikazano = 0;
+  let sveNovosti = [];
+
+  function parsirajMarkdown(text) {
+    const match = text.match(/^---\s*([\s\S]*?)\s*---\s*([\s\S]*)$/);
+
+    if (!match) {
+      return { meta: {}, body: text };
+    }
+
+    const meta = {};
+    const frontmatter = match[1];
+    const body = match[2];
+
+    frontmatter.split("\n").forEach(line => {
+      const m = line.match(/^([a-zA-Z0-9_-]+):\s*(.*)$/);
+
+      if (m) {
+        let value = m[2].trim();
+
+        if (
+          (value.startsWith('"') && value.endsWith('"')) ||
+          (value.startsWith("'") && value.endsWith("'"))
+        ) {
+          value = value.slice(1, -1);
+        }
+
+        meta[m[1]] = value;
+      }
+    });
+
+    return { meta, body };
+  }
+
+  function formatDatum(datum) {
+    if (!datum) return "";
+
+    const d = new Date(datum + "T00:00:00");
+
+    if (isNaN(d.getTime())) return datum;
+
+    return d.toLocaleDateString("hr-HR", {
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    });
+  }
+
+  function slikaUrl(path) {
+    if (!path) return "";
+
+    if (path.startsWith("http")) return path;
+
+    return WEB + path.replace(/^\/+/, "");
+  }
+
+  function prikaziNovosti() {
+
+    const vidljive = sveNovosti.slice(0, prikazano);
+
+    lista.innerHTML = vidljive.map(n => {
+
+      const naslov = n.meta.title || "Novost";
+      const datum = formatDatum(n.meta.date);
+      const sazetak = n.meta.summary || "";
+      const slika = slikaUrl(n.meta.image);
+
+      const tekst = window.marked
+        ? marked.parse(n.body)
+        : n.body;
+
+      return `
+        <article class="novost-kartica">
+
+          ${slika ? `
+            <img src="${slika}"
+                 alt="${naslov}"
+                 loading="lazy">
+          ` : ""}
+
+          <div class="novost-sadrzaj">
+
+            <span class="novost-datum">
+              ${datum}
+            </span>
+
+            <h3>${naslov}</h3>
+
+            ${sazetak ? `
+              <p class="novost-sazetak">
+                ${sazetak}
+              </p>
+            ` : ""}
+
+            <div class="novost-tekst">
+              ${tekst}
             </div>
 
+          </div>
+        </article>
+      `;
+    }).join("");
 
-            <div class="news-card">
+    const staraTipka = document.getElementById("novosti-vise");
+    if (staraTipka) staraTipka.remove();
 
-                <h3>Naši nastupi</h3>
+    if (prikazano < sveNovosti.length) {
 
-                <p>
-                    Pratite naša gostovanja, nastupe i sudjelovanja
-                    na kulturnim manifestacijama i folklornim susretima.
-                </p>
+      const wrapper = document.createElement("div");
+      wrapper.className = "novosti-vise";
+      wrapper.id = "novosti-vise";
 
-            </div>
+      wrapper.innerHTML = `
+        <button type="button">Prikaži još</button>
+      `;
 
-        </div>
+      wrapper.querySelector("button").addEventListener("click", function() {
+        prikazano += PO_STRANICI;
+        prikaziNovosti();
+      });
 
-    </section>
+      lista.parentNode.appendChild(wrapper);
+    }
+  }
 
+  try {
+
+    const response = await fetch(API);
+
+    if (!response.ok) {
+      throw new Error("GitHub API nije dostupan");
+    }
+
+    const files = await response.json();
+
+    const markdownFiles = files.filter(file =>
+      file.name.endsWith(".md")
+    );
+
+    sveNovosti = await Promise.all(
+      markdownFiles.map(async file => {
+        const res = await fetch(file.download_url);
+        const text = await res.text();
+        return parsirajMarkdown(text);
+      })
+    );
+
+    sveNovosti.sort((a, b) =>
+      new Date(b.meta.date || 0) -
+      new Date(a.meta.date || 0)
+    );
+
+    if (!sveNovosti.length) {
+      lista.innerHTML =
+        '<p class="novosti-prazno">Trenutno nema objavljenih novosti.</p>';
+      return;
+    }
+
+    prikazano = PO_STRANICI;
+    prikaziNovosti();
+
+  } catch (error) {
+
+    lista.innerHTML =
+      '<p class="novosti-prazno">Novosti trenutačno nije moguće učitati.</p>';
+
+    console.error(error);
+  }
+
+})();
+</script>
 
     <!-- PRIDRUŽI NAM SE -->
 
