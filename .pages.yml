@@ -1,0 +1,36 @@
+media:
+  input: images/novosti
+  output: /images/novosti
+
+content:
+  - name: novosti
+    label: Novosti
+    type: collection
+    path: content/novosti
+    filename: "{year}-{month}-{day}-{primary}.md"
+    fields:
+      - name: title
+        label: Naslov
+        type: string
+        required: true
+      - name: date
+        label: Datum
+        type: date
+      - name: image
+        label: Naslovna fotografija
+        type: image
+      - name: summary
+        label: Kratki opis
+        type: text
+      - name: body
+        label: Tekst vijesti
+        type: rich-text
+    view:
+      fields: [title, date]
+      default:
+        sort: date
+        order: desc
+
+settings:
+  content:
+    merge: true
