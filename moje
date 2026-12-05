@@ -1,0 +1,15 @@
+
+
+
+\\ nastavi galeriju s ovim kodom \\
+<div class="galerija-item">
+            <img src="g24.jpeg" alt="KUD Ploče">
+        </div>
+
+        <div class="galerija-item">
+            <img src="slike/galerija/slika8.jpg" alt="Događaji KUD-a">
+        </div>
+
+        <div class="galerija-item siroka">
+            <img src="slike/galerija/slika9.jpg" alt="Nastup i tradicija">
+        </div>
