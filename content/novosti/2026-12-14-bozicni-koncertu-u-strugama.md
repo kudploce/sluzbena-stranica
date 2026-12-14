@@ -1,6 +1,6 @@
 ---
 title: " Božićni koncertu u Strugama"
-date: 2026-12-14
+date: 2026-12-12
 image: /images/novosti/g24.jpeg
 ---
 U predivnom božićnom ozračju imali smo čast sudjelovati na božićnom koncertu u Strugama, u organizaciji HKUD-a „Zora” Struge – Gorice ✨
